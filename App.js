@@ -1,20 +1,42 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import {useState, useEffect} from "react";
+import { View, Text, ScrollView, StyleSheet } from "react-native";
+import UserList from "./componentes/UserList";
+import userForm from "./componentes/UserForm";
 
-export default function App() {
-  return (
+
+export default function App(){
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchUsers = async () =>{
+    try{
+      setLoading(true);
+      const response = await fetch("http:  :3000/users");
+      const data = await response.json
+        }catch(error){
+           console.error("error get: ", error.message);
+    }
+    finally{
+      setLoading(false);
+    }
+  }
+  useEffect(() =>{
+    fetchUsers();
+  },[]);
+  return(
     <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+      <Text style={styles.title}>crud com fetch</Text>
+      <UserForm onUserAdded={fetchUsers}/>
+      <ScrollView>
+        (loading ? (<Text>Carregando</Text>)) :
+        (<UserList users={users} onUserChanged={fetchUsers}/>)
+      </ScrollView>
+        </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+    container: {flex: 1, padding: 20, marginTop:10},
+    title: {fontSize: 22, fontWeight:"bold", marginBottom: 20}
+
 });
